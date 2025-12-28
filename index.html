@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nyomot Prompt</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Sg+T3Hzv9f0Ft6Q3b6i6PnblXg1+dfY8ZY8phM4eTfhZ5+Kq5iM1dq3XChA+E3bOPUVc5RdaI1yYYhZzG7T3hw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Courier New', monospace;
+      background-color: #fff8f0;
+      color: #333;
+    }
+
+    header {
+      background-color: #ffe5b4;
+      color: #b873f1;
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+      border-bottom: 2px solid #e0c8f0;
+    }
+
+    header div span {
+      color: #b873f1;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .card, .card-rule {
+  background-color: #fff0f5;
+  border-radius: 12px;
+  /* Shadow hanya di kanan & bawah, lebih tegas, blur kecil */
+  box-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+
+    .card:hover, .card-rule:hover {
+      transform: translateY(-3px);
+      box-shadow: 6px 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .card img {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      transition: transform 0.2s;
+      border-bottom: 1px solid #ffd6f0;
+    }
+
+    .card:hover img {
+      transform: scale(1.03);
+    }
+
+    .card-content {
+      padding: 0.5rem 1rem;
+    }
+
+    .card-content p {
+      margin: 0.3rem 0;
+      color: #6a4ca0;
+      font-size: 0.95rem;
+    }
+
+    .copy-btn {
+      margin-top: 0.5rem;
+      padding: 0.5rem;
+      color: #fff;
+      background-color: #b873f1;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .copy-btn:hover {
+      background-color: #d29ff3;
+      transform: translateY(-2px);
+    }
+
+    .card-rule {
+      border: 2px dashed #b873f1;
+      padding: 1rem;
+      text-align: center;
+      color: #6a4ca0;
+      font-weight: 500;
+    }
+
+    section {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      border-top: 1px dashed #d29ff3;
+      border-bottom: 1px dashed #d29ff3;
+      background-color: #fff0f5;
+      margin-top: 1rem;
+    }
+
+    section p {
+      font-weight: bold;
+      color: #6a4ca0;
+      margin-bottom: 0.8rem;
+    }
+
+    .icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #b873f1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b873f1;
+      cursor: pointer;
+      margin: 0 0.5rem;
+      transition: all 0.2s ease;
+      background-color: transparent;
+      font-size: 1.2rem;
+    }
+
+    .icon-circle:hover {
+      background-color: #d29ff3;
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: #6a4ca0;
+      border-top: 1px solid #e0c8f0;
+      background-color: #ffe5b4;
+      margin-top: 1rem;
+    }
+    
+      .topic-filters {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.5rem 0;
+    margin-bottom: 1rem;
+  }
+
+  .topic-card {
+    padding: 0.5rem 1rem;
+    background-color: #ffe5b4; /* pastel */
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    flex: 0 0 auto; /* supaya tidak mengecil */
+    transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+  }
+
+  .topic-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+  }
+
+  .topic-card.active {
+    background-color: #b873f1;
+    color: #fff;
+  }
+
+    @media (min-width: 600px) {
+      main {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+    }
+    
+    .card-tags {
+  margin-bottom: 0.3rem;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+  border-radius: 999px;
+  background-color: #ffe5b4;
+  color: #6a4ca0;
+  border: 1px solid #6a4ca0;
+}
+
+.prompt-box {
+  position: relative;
+  background-color: #fffaf5;
+  border-radius: 10px;
+  padding-left:10px;
+  padding-right:10px;
+  margin: 0.4rem 0 0.6rem 0;
+  border: 1.5px solid #6a4ca0;
+
+  max-height: 120px;
+  overflow-y: auto;
+
+  font-size: 0.85rem;
+  line-height: 1.45;
+  font-family: 'Courier New', monospace;
+
+  /* bounce animation */
+  animation: softBounce 0.5s ease-out;
+}
+
+/* Bounce halus */
+@keyframes softBounce {
+  0% { transform: translateY(6px); }
+  50% { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+
+/* Scroll Indicator */
+.scroll-indicator {
+  position: sticky;
+  top: 0;
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: bold;
+  color: #6a4ca0;
+  background: linear-gradient(to bottom, #fffaf5 70%, transparent);
+  padding-bottom: 4px;
+  animation: pulse 1.2s infinite;
+  pointer-events: none;
+}
+
+/* Pulse indikator */
+@keyframes pulse {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
+}
+
+/* Scrollbar retro */
+.prompt-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+.prompt-box::-webkit-scrollbar-thumb {
+  background-color: #b873f1;
+  border-radius: 10px;
+}
+
+.prompt-text {
+  margin: 0;
+  color: #4a3a75;
+}
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+    <div style="width:20px;height:20px;border-radius:50%;border:2px solid #b873f1;display:flex;align-items:center;justify-content:center;color:#b873f1;font-weight:bold;font-family:Arial,sans-serif;font-size:16px;background-color:transparent;">N</div>
+    <span>Nyomot Prompt</span>
+  </div>
+</header>
+
+<main>
+<div class="card-rule">
+  <h2>Have Fun with Gemini AI and Collection of Viral Prompt</h2>
+  <p>1. Copy prompt di bawah sesuai yang kamu inginkan</p>
+  <p>2. Buka Gemini AI, dan Paste Promptnya</p>
+  <p>3. Unggah foto yang kamu ingin ubah sesuai prompt, kemudian generate</p>
+  <p>4. Taraaa.... kamu berhasil mengubah fotomu sesuai promptnya</p>
+  <p>Jika generate prompt berbeda sebaiknya gunakan jendela percakapan baru agar hasil fotonya optimal.</p>
+   
+</div>
+  
+<!-- Section Topik / Filter -->
+<div class="topic-filters">
+  <div class="topic-card" data-filter="all">#all</div>
+  <div class="topic-card" data-filter="studio">#studio</div>
+  <div class="topic-card" data-filter="cinematic">#cinematic</div>
+  <div class="topic-card" data-filter="couple">#couple</div>
+    <div class="topic-card" data-filter="kid">#kid</div>
+        <div class="topic-card" data-filter="selfie">#selfie</div>
+    <div class="topic-card" data-filter="travel">#travel</div>
+  <div class="topic-card" data-filter="outdoor">#outdoor</div>
+  <div class="topic-card" data-filter="product">#product</div>
+    <div class="topic-card" data-filter="potrait">#potrait</div>
+    <div class="topic-card" data-filter="sport">#sport</div>
+  <div class="topic-card" data-filter="food">#food</div>
+</div>
+
+ <p><strong>Terakhir diperbaharui: 28 Desember 2025 </strong></p>
+
+
+<div class="card" data-topic="cinematic couple">
+  <img src="ps1.png" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#cinematic</span>
+      <span class="tag">#couple</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Grungy analog photo of two people on that reference playing Harvest moon back to nature on a PlayStation 1, displayed on a 90s CRT TV in a dimly lit bedroom. They’re sitting on the floor in front of the TV, holding a PlayStation 1 controller in one hand, with coca-cola beside them. The character is looking back at the camera mid-action while the game is visible in the background. Candid paparazzi flash photography, raw and unedited.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Grungy analog photo of two people on that reference i send playing Harvest moon back to nature on a PlayStation 1, displayed on a 90s CRT TV in a dimly lit bedroom. They’re sitting on the floor in front of the TV, holding a PlayStation 1 controller in one hand, with coca-cola beside them. The character is looking back at the camera mid-action while the game is visible in the background. Candid paparazzi flash photography, raw and unedited.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="product">
+  <img src="figurine.png" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#product</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Using the model, create a 1/7 scale commercialized figurine of the characters in the picture, in a realistic style, in a real environment. The figurine is placed on a computer desk. The figurine has a round transparent acrylic base, with no text on the base. The content on the computer screen is the Zbrush modeling process of this figurine. Next to the computer screen is a BANDAI-style toy packaging box printed with the original artwork. The packaging features two-dimensional flat illustrations.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Using the model, create a 1/7 scale commercialized figurine of the characters in the picture, in a realistic style, in a real environment. The figurine is placed on a computer desk. The figurine has a round transparent acrylic base, with no text on the base. The content on the computer screen is the Zbrush modeling process of this figurine. Next to the computer screen is a BANDAI-style toy packaging box printed with the original artwork. The packaging features two-dimensional flat illustrations.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="studio potrait">
+  <img src="Messy-Asian-Girl.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#potrait</span>
+      <span class="tag">#studio</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    A close-up portrait of a beautiful young Asian woman with long messy black hair, holding stylish gold-framed glasses near her lips, gazing intensely at the viewer. Soft directional lighting from the left, creating dramatic shadows and highlights on her face. Minimalist studio background, warm color grading, filmic aesthetic. Wearing a simple black blouse. High detail, sharp focus on eyes and lips, professional photography, editorial style
+--ar 3:4 --v 6.0
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="A close-up portrait of a beautiful young Asian woman with long messy black hair, holding stylish gold-framed glasses near her lips, gazing intensely at the viewer. Soft directional lighting from the left, creating dramatic shadows and highlights on her face. Minimalist studio background, warm color grading, filmic aesthetic. Wearing a simple black blouse. High detail, sharp focus on eyes and lips, professional photography, editorial style
+--ar 3:4 --v 6.0">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+
+<div class="card" data-topic="selfie travel">
+  <img src="syuting-avengers.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#selfie</span>
+      <span class="tag">#travel</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Ensure the face in the image follows my uploaded photo very closely, with at least 99% similarity to my real facial features and natural expression. Do not beautify or alter the face—preserve all details, wrinkles, and realistic skin texture for maximum facial fidelity. Wide-angle vertical group selfie, featuring the individual from the uploaded image wearing their usual outfit (exact same clothing as the uploaded image), with natural everyday grooming and a candid, relaxed expression. The subject is holding the phone vertically, capturing a spontaneous selfie moment. Key Characters: Only the core Avengers appear in frame — Iron Man, Captain America, and Black Widow — all wearing their official costumes. Background & Environment: A behind-the-scenes movie set during an active shoot, with practical debris mixed with visible green screen sections. Cinema cameras, lighting rigs, crew members, and a clapperboard are clearly present, creating an authentic, candid BTS atmosphere. Technical Specs: Ultra-photorealistic, 8K resolution, extremely high detail, no text, logos, or watermarks. Vertical portrait mode, aspect ratio 9:16. --ar 9:16
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Ensure the face in the image follows my uploaded photo very closely, with at least 99% similarity to my real facial features and natural expression. Do not beautify or alter the face—preserve all details, wrinkles, and realistic skin texture for maximum facial fidelity. Wide-angle vertical group selfie, featuring the individual from the uploaded image wearing their usual outfit (exact same clothing as the uploaded image), with natural everyday grooming and a candid, relaxed expression. The subject is holding the phone vertically, capturing a spontaneous selfie moment. Key Characters: Only the core Avengers appear in frame — Iron Man, Captain America, and Black Widow — all wearing their official costumes. Background & Environment: A behind-the-scenes movie set during an active shoot, with practical debris mixed with visible green screen sections. Cinema cameras, lighting rigs, crew members, and a clapperboard are clearly present, creating an authentic, candid BTS atmosphere. Technical Specs: Ultra-photorealistic, 8K resolution, extremely high detail, no text, logos, or watermarks. Vertical portrait mode, aspect ratio 9:16. --ar 9:16">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="studio potrait">
+  <img src="pinky-girl.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#studio</span>
+      <span class="tag">#potrait</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Create a photo of the subject, based on the reference, in a dreamy Y2K-style portrait. The subject is lounging on a shiny pink satin bed, holding a large retro pink cordless phone, and resting their face on one hand in a thoughtful pose. Their long black wavy hair flows freely with white clips on each side, and they're wearing delicate jewelry like pearl accessories and colorful rings. The skin should be textured to enhance realism.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Create a photo of the subject, based on the reference, in a dreamy Y2K-style portrait. The subject is lounging on a shiny pink satin bed, holding a large retro pink cordless phone, and resting their face on one hand in a thoughtful pose. Their long black wavy hair flows freely with white clips on each side, and they're wearing delicate jewelry like pearl accessories and colorful rings. The skin should be textured to enhance realism.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="cinematic travel">
+  <img src="Time-Skip.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#cinematic</span>
+      <span class="tag">#travel</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Photorealistic cinematic street still of a crowded crosswalk at dusk, blurred motion of people walking, one young woman late 20s frozen in sharp focus, unaware of camera. Teal and orange cinematic tones, wet pavement reflecting city lights. Captured on Sony A7R IV -+ 35mm f/1.4 GM, IS0 200, shutter 1/160. Natural skin texture with pores, subtle imperfections, realistic fabric folds. Scroll-stopping realism, text space at top.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Photorealistic cinematic street still of a crowded crosswalk at dusk, blurred motion of people walking, one young woman late 20s frozen in sharp focus, unaware of camera. Teal and orange cinematic tones, wet pavement reflecting city lights. Captured on Sony A7R IV -+ 35mm f/1.4 GM, IS0 200, shutter 1/160. Natural skin texture with pores, subtle imperfections, realistic fabric folds. Scroll-stopping realism, text space at top.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+
+<div class="card" data-topic="product">
+  <img src="lego.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#product</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Using two input images (A and B), transform each subject into a realistic LEGO minifigure, preserving their skin tone, outfit colors, hairstyle, expression, and accessories. Position the two full-body minifigures side-by-side, holding their inner LEGO hands. Render the scene in photorealistic 3D with soft studio lighting, a convincing plastic texture, and sharp details against a clean white background, with no extra props or scenery.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Using two input images (A and B), transform each subject into a realistic LEGO minifigure, preserving their skin tone, outfit colors, hairstyle, expression, and accessories. Position the two full-body minifigures side-by-side, holding their inner LEGO hands. Render the scene in photorealistic 3D with soft studio lighting, a convincing plastic texture, and sharp details against a clean white background, with no extra props or scenery.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="outdoor sport">
+  <img src="tennis.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#outdoor</span>
+      <span class="tag">#sport</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    A playful editorial scene featuring a woman lounging in a shopping cart overflowing with yellow-green tennis balls on a bright blue outdoor court. She’s dressed in a white pleated skirt, Lacoste polo shirt, long white socks, white sneakers, and oversized pastel sunglasses. Her long dark hair flows freely as she reclines with a carefree attitude, evoking a whimsical and fashion-forward mood. Sunlight from the upper right casts a warm glow on her skin and the tennis balls, while the court surface provides a soft, cool reflection. The composition features a pastel color harmony of pinks, whites, and vibrant greens against the vivid blue court. Technical details: shot on a 35–50mm lens at f/2.8–f/4; direct warm daylight with moderate shadows; aesthetic: retro sporty surrealism with a modern editorial finish. Post-processing: vivid saturation, smooth skin retouching, and teal-pink cinematic color grading. Use the image attached as the subject.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="A playful editorial scene featuring a woman lounging in a shopping cart overflowing with yellow-green tennis balls on a bright blue outdoor court. She’s dressed in a white pleated skirt, Lacoste polo shirt, long white socks, white sneakers, and oversized pastel sunglasses. Her long dark hair flows freely as she reclines with a carefree attitude, evoking a whimsical and fashion-forward mood. Sunlight from the upper right casts a warm glow on her skin and the tennis balls, while the court surface provides a soft, cool reflection. The composition features a pastel color harmony of pinks, whites, and vibrant greens against the vivid blue court. Technical details: shot on a 35–50mm lens at f/2.8–f/4; direct warm daylight with moderate shadows; aesthetic: retro sporty surrealism with a modern editorial finish. Post-processing: vivid saturation, smooth skin retouching, and teal-pink cinematic color grading. Use the image attached as the subject.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+
+<div class="card" data-topic="couple outdoor">
+  <img src="couple-sky.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#couple</span>
+            <span class="tag">#outdoor</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Create a high-resolution, professional portrait with a joyful mood. The shot is a full-body composition from an extremely low angle, looking up into a vibrant blue sky with soft white clouds. The man from the reference photo is playfully inverted at the top, making a peace sign. He wears a light cream long-sleeve shirt. At the bottom, upright, is the woman from the reference photo with a broad, happy smile, also making a peace sign. She wears a white top, and a cream chunky knit cardigan. Lighting is bright and natural from overhead. The aesthetic is realistic and highly detailed (8K), with a clean edit and natural color grading. Negative prompts: Blurry, distorted, bad anatomy, text, watermark, cartoon, low resolution.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Create a high-resolution, professional portrait with a joyful mood. The shot is a full-body composition from an extremely low angle, looking up into a vibrant blue sky with soft white clouds. The man from the reference photo is playfully inverted at the top, making a peace sign. He wears a light cream long-sleeve shirt. At the bottom, upright, is the woman from the reference photo with a broad, happy smile, also making a peace sign. She wears a white top, and a cream chunky knit cardigan. Lighting is bright and natural from overhead. The aesthetic is realistic and highly detailed (8K), with a clean edit and natural color grading. Negative prompts: Blurry, distorted, bad anatomy, text, watermark, cartoon, low resolution.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="studio potrait">
+  <img src="andisyg.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#studio</span>
+      <span class="tag">#potrait</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Produce a high-resolution, cinematic, and photorealistic close-up profile portrait. The image must feature dramatic split-lighting: a vibrant, glowing red light illuminates the top of the subject's face, while a contrasting cool neon blue light casts a soft glow on the jawline and neck. The subject should have a contemplative expression, looking upwards and away from the camera. Maintain sharp focus on the eye against a dark, minimalist background. The style should be moody, ethereal, and high-fashion. Replicate the original photo precisely, maintaining at least 95% similarity to their real facial features and natural expressions. Do not alter or beautify their faces; keep wrinkles, details, and emotions realistic. The skin should be textured to enhance realism.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Produce a high-resolution, cinematic, and photorealistic close-up profile portrait. The image must feature dramatic split-lighting: a vibrant, glowing red light illuminates the top of the subject's face, while a contrasting cool neon blue light casts a soft glow on the jawline and neck. The subject should have a contemplative expression, looking upwards and away from the camera. Maintain sharp focus on the eye against a dark, minimalist background. The style should be moody, ethereal, and high-fashion. Replicate the original photo precisely, maintaining at least 95% similarity to their real facial features and natural expressions. Do not alter or beautify their faces; keep wrinkles, details, and emotions realistic. The skin should be textured to enhance realism.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="kid">
+  <img src="kid-turtle.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#kid</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Cinematic full-body close-up portrait of a 3.5-year-old child (match the exact face and natural expression from the reference photo), wearing casual toddler clothes — a loose hoodie or light jacket, an oversized plain T-shirt, relaxed cargo pants or jeans, and sneakers.
+Pose: sitting playfully on top of a large, gentle creature — such as a pastel-colored giant turtle — as if joyfully riding it, with a look of curiosity, delight, and wonder. One hand holds a small Indonesian flag.
+Lighting: soft natural daylight during golden hour, creating a warm glow with delicate, thin shadows.
+Background: a bright grassy field illustrated in a childlike doodle style — small hills, smiling clouds, colorful flowers, butterflies, and a sun with radiant lines drawn in wobbly crayon strokes.
+Overlay Layer: loose, thick, and dashed crayon-like lines echoing the background style, floating around the child and creature, featuring doodled stars, hearts, and smiling faces.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Cinematic full-body close-up portrait of a 3.5-year-old child (match the exact face and natural expression from the reference photo), wearing casual toddler clothes — a loose hoodie or light jacket, an oversized plain T-shirt, relaxed cargo pants or jeans, and sneakers.
+Pose: sitting playfully on top of a large, gentle creature — such as a pastel-colored giant turtle — as if joyfully riding it, with a look of curiosity, delight, and wonder. One hand holds a small Indonesian flag.
+Lighting: soft natural daylight during golden hour, creating a warm glow with delicate, thin shadows.
+Background: a bright grassy field illustrated in a childlike doodle style — small hills, smiling clouds, colorful flowers, butterflies, and a sun with radiant lines drawn in wobbly crayon strokes.
+Overlay Layer: loose, thick, and dashed crayon-like lines echoing the background style, floating around the child and creature, featuring doodled stars, hearts, and smiling faces.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="potrait">
+  <img src="Birthday-Girl.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#potrait</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Use this uploaded image as face reference, using this face without enhancing or altering it in any way.
+Create a female portrait in front of a mirror, with red lipstick writing the phrase "birthday girl 28!" in large letters on the glass, accompanied by small hearts. The woman has long, loose, slightly wavy hair, soft makeup with bold lipstick, and a confident and serene expression. She holds a lipstick and wears sheer black tulle gloves with polka dots that reach her elbows, wearing a black velvet dress with feather details on the chest. Also black, the reflection in the mirror shows her face and part of her body, creating an intimate and artistic atmosphere. The setting is a minimalist bathroom with white tiles and soft lighting with low exposure. Analog photography style, with a retro effect and a red date detail in the lower corner of the image. the date is “27.02.1997”. Elegant atmosphere, fashion magazine aesthetic, realistic and cinematic.
+Do not alter the physical characteristics, skin tone, hair, or facial features; keep the image the same as the reference photo sent.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Use this uploaded image as face reference, using this face without enhancing or altering it in any way.
+Create a female portrait in front of a mirror, with red lipstick writing the phrase "birthday girl 28!" in large letters on the glass, accompanied by small hearts. The woman has long, loose, slightly wavy hair, soft makeup with bold lipstick, and a confident and serene expression. She holds a lipstick and wears sheer black tulle gloves with polka dots that reach her elbows, wearing a black velvet dress with feather details on the chest. Also black, the reflection in the mirror shows her face and part of her body, creating an intimate and artistic atmosphere. The setting is a minimalist bathroom with white tiles and soft lighting with low exposure. Analog photography style, with a retro effect and a red date detail in the lower corner of the image. the date is “27.02.1997”. Elegant atmosphere, fashion magazine aesthetic, realistic and cinematic.
+Do not alter the physical characteristics, skin tone, hair, or facial features; keep the image the same as the reference photo sent.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+
+<div class="card" data-topic="cinematic travel">
+  <img src="taxi.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#cinematic</span>
+            <span class="tag">#travel</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Ensure the face in the image follows my uploaded photo very closely, with at least 95% similarity to my real facial features and natural expression. Do not beautify or alter the face—preserve all details, wrinkles, and realistic skin texture for maximum facial fidelity. The person is wearing layering retro outfit. 
+ A dramatic editorial photograph of an individual sitting casually on the hood of a vintage cream-colored taxi cab. The subject holds a vintage SLR camera up to their eye as if capturing a photo. The setting is an arid desert or savanna landscape with scrub plants and distant palm trees under a wide, cloudless blue sky. Bright, direct sunlight creates deep but natural shadows. The image resembles a high-quality professional photograph with the aesthetic of retro instant film. Full-body portrait, sharp focus, vivid colors, and strong editorial presence. --ar 4:5
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Ensure the face in the image follows my uploaded photo very closely, with at least 95% similarity to my real facial features and natural expression. Do not beautify or alter the face—preserve all details, wrinkles, and realistic skin texture for maximum facial fidelity. The person is wearing layering retro outfit. 
+ A dramatic editorial photograph of an individual sitting casually on the hood of a vintage cream-colored taxi cab. The subject holds a vintage SLR camera up to their eye as if capturing a photo. The setting is an arid desert or savanna landscape with scrub plants and distant palm trees under a wide, cloudless blue sky. Bright, direct sunlight creates deep but natural shadows. The image resembles a high-quality professional photograph with the aesthetic of retro instant film. Full-body portrait, sharp focus, vivid colors, and strong editorial presence. --ar 4:5">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+
+<div class="card" data-topic="studio potrait">
+  <img src="pop.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#studio</span>
+      <span class="tag">#potrait</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Cinematic medium-shot portrait of [reference photo girl], wearing an oversized striped button-up shirt paired with a navy striped tie and loose baggy jeans.
+
+Hair styled in a soft, relaxed bob; natural glowing makeup with a lightly filled, realistic body.
+
+Pose: sitting sideways on a bed, holding a colorful doodle pillow close to her chest, with a playful, relaxed expression.
+
+Lighting: warm, cozy ambient light with gentle shadows for depth and softness.
+
+Background: a bedroom illustrated entirely in whimsical, childlike doodles — including lamps, posters, stars, hearts, and toys drawn with uneven crayon strokes.
+
+Overlay: thick, long, crayon-like dashed lines outlining only the background elements, spaced away from the girl and decorated with stars, hearts, and smiley faces.
+
+•
+
+Note: The girl appears fully realistic; only the background is doodle-style. Rendered in HD 8K cinematic quality, medium shot.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Cinematic medium-shot portrait of [reference photo girl], wearing an oversized striped button-up shirt paired with a navy striped tie and loose baggy jeans.
+
+Hair styled in a soft, relaxed bob; natural glowing makeup with a lightly filled, realistic body.
+
+Pose: sitting sideways on a bed, holding a colorful doodle pillow close to her chest, with a playful, relaxed expression.
+
+Lighting: warm, cozy ambient light with gentle shadows for depth and softness.
+
+Background: a bedroom illustrated entirely in whimsical, childlike doodles — including lamps, posters, stars, hearts, and toys drawn with uneven crayon strokes.
+
+Overlay: thick, long, crayon-like dashed lines outlining only the background elements, spaced away from the girl and decorated with stars, hearts, and smiley faces.
+
+•
+
+Note: The girl appears fully realistic; only the background is doodle-style. Rendered in HD 8K cinematic quality, medium shot.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="couple outdoor">
+  <img src="wedding-sawah.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#couple</span>
+      <span class="tag">#outdoor</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Create a photo that perfectly matches this description without altering my face — keep it 100% identical to the original.
+Scene Description:
+
+A joyful outdoor wedding scene featuring a couple embracing and laughing happily.
+Main Subjects:
+
+Groom (left side): Wears a classic black tuxedo with a white dress shirt and a black bow tie. His hair is neatly combed to the side. He wraps his right arm around the bride’s waist while his left hand also rests on her waist. His expression radiates pure happiness, with sparkling eyes and a genuine smile as he faces the camera.
+Bride (right side): Wears a simple yet elegant white wedding gown with long sleeves that puff slightly at the wrists. Her veil, matching the color of her dress, is neatly wrapped around her neck. She covers her mouth with her right hand as if laughing shyly, while her left hand is slightly raised, showing a sparkling ring on her ring finger. Her left arm wraps around the groom’s back. Her face is also turned toward the camera.
+Composition and Pose:
+
+The couple stands side by side, facing forward, with the groom slightly taller than the bride. They hold each other closely, capturing an intimate and affectionate moment. The shared laughter conveys a warm, cheerful, and romantic atmosphere.
+Background:
+
+The setting is an outdoor landscape with a softly blurred (bokeh) background to keep the focus on the couple.
+Behind them, a small winding path stretches into the distance.
+On either side of the path are green fields or grassy areas.
+Farther away, the faint silhouettes of mountains or hills appear, veiled in thin mist or clouds, evoking a serene and expansive natural scenery.
+Lighting and Color Tone:
+
+The lighting is soft and natural, suggesting late afternoon or a diffused daylight setting. The color palette emphasizes the contrast between the black and white of the couple’s outfits and the gentle greens and grays of the background.
+Overall Mood:
+
+The photo captures a heartfelt, romantic, and joyful moment between a bride and groom laughing together amid a beautiful, tranquil outdoor setting.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Create a photo that perfectly matches this description without altering my face — keep it 100% identical to the original.
+Scene Description:
+
+A joyful outdoor wedding scene featuring a couple embracing and laughing happily.
+Main Subjects:
+
+Groom (left side): Wears a classic black tuxedo with a white dress shirt and a black bow tie. His hair is neatly combed to the side. He wraps his right arm around the bride’s waist while his left hand also rests on her waist. His expression radiates pure happiness, with sparkling eyes and a genuine smile as he faces the camera.
+Bride (right side): Wears a simple yet elegant white wedding gown with long sleeves that puff slightly at the wrists. Her veil, matching the color of her dress, is neatly wrapped around her neck. She covers her mouth with her right hand as if laughing shyly, while her left hand is slightly raised, showing a sparkling ring on her ring finger. Her left arm wraps around the groom’s back. Her face is also turned toward the camera.
+Composition and Pose:
+
+The couple stands side by side, facing forward, with the groom slightly taller than the bride. They hold each other closely, capturing an intimate and affectionate moment. The shared laughter conveys a warm, cheerful, and romantic atmosphere.
+Background:
+
+The setting is an outdoor landscape with a softly blurred (bokeh) background to keep the focus on the couple.
+Behind them, a small winding path stretches into the distance.
+On either side of the path are green fields or grassy areas.
+Farther away, the faint silhouettes of mountains or hills appear, veiled in thin mist or clouds, evoking a serene and expansive natural scenery.
+Lighting and Color Tone:
+
+The lighting is soft and natural, suggesting late afternoon or a diffused daylight setting. The color palette emphasizes the contrast between the black and white of the couple’s outfits and the gentle greens and grays of the background.
+Overall Mood:
+
+The photo captures a heartfelt, romantic, and joyful moment between a bride and groom laughing together amid a beautiful, tranquil outdoor setting.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="studio potrait">
+  <img src="shining-black.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#studio</span>
+      <span class="tag">#potrait</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Produce a cinematic portrait of a young adult in an off-shoulder black outfit, holding a single red rose. They should be gazing slightly upward with a dreamy, thoughtful expression. A soft circular spotlight on the wall behind them should create dramatic shadows and a stylish editorial mood. The image must be Ultra HD with sharp details, embodying a cinematic fashion photography aesthetic. The skin should be textured to enhance realism.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Produce a cinematic portrait of a young adult in an off-shoulder black outfit, holding a single red rose. They should be gazing slightly upward with a dreamy, thoughtful expression. A soft circular spotlight on the wall behind them should create dramatic shadows and a stylish editorial mood. The image must be Ultra HD with sharp details, embodying a cinematic fashion photography aesthetic. The skin should be textured to enhance realism.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+<div class="card" data-topic="studio couple">
+  <img src="polaroid-couple.jpg" alt="Prompt Fashion">
+
+  <div class="card-content">
+    <!-- TAG -->
+    <div class="card-tags">
+      <span class="tag">#studio</span>
+      <span class="tag">#couple</span>
+    </div>
+
+<!-- PROMPT BOX -->
+<div class="prompt-box">
+  <p class="prompt-text">
+    Produce a cinematic portrait of a young adult in an off-shoulder black outfit, holding a single red rose. They should be gazing slightly upward with a dreamy, thoughtful expression. A soft circular spotlight on the wall behind them should create dramatic shadows and a stylish editorial mood. The image must be Ultra HD with sharp details, embodying a cinematic fashion photography aesthetic. The skin should be textured to enhance realism.
+  </p>
+</div>
+    <!-- COPY FULL PROMPT -->
+    <button class="copy-btn" data-text="Produce a cinematic portrait of a young adult in an off-shoulder black outfit, holding a single red rose. They should be gazing slightly upward with a dreamy, thoughtful expression. A soft circular spotlight on the wall behind them should create dramatic shadows and a stylish editorial mood. The image must be Ultra HD with sharp details, embodying a cinematic fashion photography aesthetic. The skin should be textured to enhance realism.">
+      <i class="fas fa-copy"></i> Copy
+    </button>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  Created by Andika Budiargo (Part of Bapak Guru Budi)
+</footer>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const text = btn.getAttribute('data-text');
+      navigator.clipboard.writeText(text).then(() => {
+        btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        setTimeout(() => {
+          btn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+        }, 1500);
+      });
+    });
+  });
+  
+  const topicCards = document.querySelectorAll('.topic-card');
+const promptCards = document.querySelectorAll('.card');
+
+topicCards.forEach(card => {
+  card.addEventListener('click', () => {
+    const filter = card.getAttribute('data-filter');
+
+    // Toggle active class
+    topicCards.forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+
+    // Filter card prompt
+    promptCards.forEach(p => {
+      const topics = p.getAttribute('data-topic')
+        .split(' ')
+        .map(t => t.trim());
+
+      if (filter === 'all' || topics.includes(filter)) {
+        p.style.display = 'block';
+      } else {
+        p.style.display = 'none';
+      }
+    });
+  });
+});
+
+</script>
+
+</body>
+</html>
